@@ -44,6 +44,9 @@ To replay recorded data from a ROS 2 bag file, use the dedicated launch file:
 ```bash
 ros2 launch pose_estimation_launch play_bag.launch.py bag_name:=<BAG_FILE_NAME>
 ```
+```bash
+ros2 launch pose_estimation_launch play_bag_plus_visualize.launch.launch.py bag_name:=<BAG_FILE_NAME>
+```
 Replace <BAG_FILE_NAME> with the name of the bag file to replay.
 
 ## Launch Files
@@ -56,4 +59,9 @@ Replace <BAG_FILE_NAME> with the name of the bag file to replay.
 - `record_bag.launch.py` starts `xsens_mvn_driver` and records all data into a ROS 2 bag file.
 
 - `play_bag.launch.py` replays data from a ROS 2 bag file and starts `hiros_mvn_converter`.
+
+- `play_bag_plus_visualize.launch.py` replays data from a ROS 2 bag file and starts the following nodes:
+  - `hiros_mvn_converter`: Converts the acquired data into a usable format.
+  - `hiros_skeleton_publisher`: Publishes skeleton data.
+  - `hiros_skeleton_visualizer`: Visualizes skeleton data.
     
