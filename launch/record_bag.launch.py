@@ -11,10 +11,9 @@ def generate_launch_description():
     )
     host_destination = LaunchConfiguration("host_destination")
 
-    declare_bag_name_arg = DeclareLaunchArgument(
-        "bag_name", description="Name of the bag file"
-    )
+    declare_bag_name_arg = DeclareLaunchArgument("bag_name", description="Name of the bag file")
     bag_name = LaunchConfiguration("bag_name")
+
     return LaunchDescription(
         [
             declare_host_destination_arg,

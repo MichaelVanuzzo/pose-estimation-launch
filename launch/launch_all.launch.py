@@ -59,13 +59,12 @@ def generate_launch_description():
                 package="hiros_mvn_converter",
                 executable="hiros_mvn_converter",
                 name="mvn_converter",
+                namespace="suit",
                 output="screen",
                 parameters=[
-                    {
-                        "input_linear_segment_kinematics_topic": "/xsens/mvn/linear_segment_kinematics"
-                    },
+                    {"input_linear_segment_kinematics_topic": "/xsens/mvn/linear_segment_kinematics"},
                     {"input_tracker_kinematics_topic": "/xsens/mvn/tracker_kinematics"},
-                    {"output_topic": "/skeleton_group"},
+                    {"output_topic": "skeleton_group"},
                     {"use_linear_segment_kinematics": True},
                     {"use_tracker_kinematics": True},
                     {"publish_skeleton": True},
@@ -83,10 +82,11 @@ def generate_launch_description():
                 package="hiros_skeleton_publisher",
                 executable="hiros_skeleton_publisher",
                 name="skeleton_publisher",
+                namespace="suit",
                 output="screen",
                 parameters=[
-                    {"input_topic": "/skeleton_group"},
-                    {"output_topic": "/skeleton"},
+                    {"input_topic": "skeleton_group"},
+                    {"output_topic": "skeleton"},
                     {"criterion": "min_id"},
                     {"id": -1},
                     {"frame": '""'},
@@ -104,7 +104,7 @@ def generate_launch_description():
                 package="hiros_skeleton_visualizer",
                 executable="hiros_skeleton_visualizer",
                 name="skeleton_visualizer",
-                namespace="hiros",
+                namespace="suit",
                 output="screen",
                 emulate_tty=True,
                 parameters=[
