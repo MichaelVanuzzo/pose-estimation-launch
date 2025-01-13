@@ -7,11 +7,11 @@ from ament_index_python.packages import get_package_share_directory
 
 
 def generate_launch_description():
-    declare_host_destination_arg = DeclareLaunchArgument(
-        "host_destination",
+    declare_host_ip_arg = DeclareLaunchArgument(
+        "host_ip",
         description="IP address of this pc, put the same on xsense",
     )
-    host_destination = LaunchConfiguration("host_destination")
+    host_ip = LaunchConfiguration("host_ip")
 
     joints_cfg = os.path.join(
         get_package_share_directory("hiros_mvn_converter"),
@@ -27,7 +27,7 @@ def generate_launch_description():
 
     return LaunchDescription(
         [
-            declare_host_destination_arg,
+            declare_host_ip_arg,
             Node(
                 package="xsens_mvn_driver",
                 executable="xsens_mvn_driver",
@@ -37,7 +37,7 @@ def generate_launch_description():
                 emulate_tty=True,
                 parameters=[
                     {"port": 9763},
-                    {"host_destination": host_destination},
+                    {"host_ip": host_ip},
                     {"frame_id_string": "world"},
                     {"publish_angular_segment_kinematics": True},
                     {"publish_center_of_mass": True},
