@@ -7,6 +7,9 @@ from ament_index_python.packages import get_package_share_directory
 
 
 def generate_launch_description():
+
+    suit_number = 0
+
     declare_bag_name_arg = DeclareLaunchArgument("bag_name", description="Name of the bag that needs to be played")
     bag_name = LaunchConfiguration("bag_name")
     joints_cfg = os.path.join(
@@ -28,11 +31,11 @@ def generate_launch_description():
                 package="hiros_mvn_converter",
                 executable="hiros_mvn_converter",
                 name="mvn_converter",
-                namespace="suit",
+                namespace=f"suit{suit_number}",
                 output="screen",
                 parameters=[
-                    {"angular_segment_kinematics_topic": "/xsens/mvn/angular_segment_kinematics"},
-                    {"linear_segment_kinematics_topic": "/xsens/mvn/linear_segment_kinematics"},
+                    {"angular_segment_kinematics_topic": f"/xsens/mvn/suit{suit_number}/angular_segment_kinematics"},
+                    {"linear_segment_kinematics_topic": f"/xsens/mvn/suit{suit_number}/linear_segment_kinematics"},
                     {"output_topic": "skeleton"},
                     {"publish_skeleton": True},
                     {"publish_tfs": True},

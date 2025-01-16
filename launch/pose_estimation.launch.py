@@ -7,6 +7,9 @@ from ament_index_python.packages import get_package_share_directory
 
 
 def generate_launch_description():
+
+    suit_number = 0
+
     declare_host_ip_arg = DeclareLaunchArgument(
         "host_ip",
         description="IP address of this pc, put the same on xsense",
@@ -59,11 +62,11 @@ def generate_launch_description():
                 package="hiros_mvn_converter",
                 executable="hiros_mvn_converter",
                 name="mvn_converter",
-                namespace="suit",
+                namespace=f"suit{suit_number}",
                 output="screen",
                 parameters=[
-                    {"angular_segment_kinematics_topic": "/xsens/mvn/angular_segment_kinematics"},
-                    {"linear_segment_kinematics_topic": "/xsens/mvn/linear_segment_kinematics"},
+                    {"angular_segment_kinematics_topic": f"/xsens/mvn/suit{suit_number}/angular_segment_kinematics"},
+                    {"linear_segment_kinematics_topic": f"/xsens/mvn/suit{suit_number}/linear_segment_kinematics"},
                     {"output_topic": "skeleton"},
                     {"publish_skeleton": True},
                     {"publish_tfs": True},
@@ -71,7 +74,7 @@ def generate_launch_description():
                     {"global_reference_frame": '""'},
                     {"override_skeleton_frame": False},
                     {"new_frame": '""'},
-                    {"skeleton_id": -1},
+                    {"skeleton_id": 0},
                     joints_cfg,
                     links_cfg,
                 ],
