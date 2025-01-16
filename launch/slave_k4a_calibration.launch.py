@@ -64,8 +64,9 @@ def generate_launch_description():
     # Generate frames automatically
     if "frames" not in config["/**"]["ros__parameters"]["tag"]:
         tag_ids = config["/**"]["ros__parameters"]["tag"]["ids"]
-        if not tag_ids:  # If no tags are defined, generate n tags - 587 is the maximum number of tags in the 36h11 family
+        if len(tag_ids) == 0:  # If no tags are defined, generate n tags - 587 is the maximum number of tags in the 36h11 family
             tag_ids = list(range(587))
+            config["/**"]["ros__parameters"]["tag"]["ids"] = tag_ids
         config["/**"]["ros__parameters"]["tag"]["frames"] = [f"tag_{id}_{camera_name}" for id in tag_ids]
 
     # Convert debug parameter based on ROS distribution
