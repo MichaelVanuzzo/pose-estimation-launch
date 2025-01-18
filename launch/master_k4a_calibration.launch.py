@@ -8,7 +8,10 @@ from launch_ros.actions import Node
 def generate_launch_description():
     ld = LaunchDescription()
 
-    cameras = ["k4a01", "k4a02"]
+    camera_name_config = os.path.join(get_package_share_directory("pose_estimation_launch"), "config", "camera_names.yaml")
+    with open(camera_name_config, "r") as file:
+        config = yaml.safe_load(file)
+        cameras = config["cameras"]
     camera_frames = [f"{camera}_rgb_camera_link" for camera in cameras]
 
     global_reference_frame = "world"

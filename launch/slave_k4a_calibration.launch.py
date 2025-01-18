@@ -48,7 +48,10 @@ def generate_launch_description():
     ld = LaunchDescription()
     ros_distro = get_ros_distro()
 
-    camera_name = "k4a"
+    # Read camera name from configuration file
+    camera_name_config = os.path.join(get_package_share_directory("pose_estimation_launch"), "config", "camera_names.yaml")
+    with open(camera_name_config, "r") as file:
+        camera_name = yaml.safe_load(file)["camera_name"]
 
     # Define topics
     image_topic = "rgb/image_rect"

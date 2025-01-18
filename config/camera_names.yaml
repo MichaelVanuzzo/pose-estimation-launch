@@ -1,0 +1,7 @@
+# Configuration file for camera names used in launch files
+
+# The primary camera name associated with the current PC.
+camera_name: "k4a"
+
+# List f all available Azure Kinect cameras in the system.
+cameras: ["k4a01", "k4a02"]
