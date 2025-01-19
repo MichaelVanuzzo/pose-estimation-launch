@@ -1,0 +1,76 @@
+from launch import LaunchDescription
+from launch_ros.actions import Node
+from launch.actions import DeclareLaunchArgument
+from launch.substitutions import LaunchConfiguration
+import os
+from ament_index_python.packages import get_package_share_directory
+
+
+def generate_launch_description():
+
+    declare_suit_number_arg = DeclareLaunchArgument("suit_number", default_value="0", description="Suit number for xsens MVN")
+    declare_skeleton_id_arg = DeclareLaunchArgument("skeleton_id", default_value="10", description="Skeleton ID for the converter")
+    declare_host_ip_arg = DeclareLaunchArgument("host_ip", description="IP address of this pc, put the same on xsense")
+
+    suit_number = LaunchConfiguration("suit_number")
+    skeleton_id = LaunchConfiguration("skeleton_id")
+    host_ip = LaunchConfiguration("host_ip")
+
+    joints_cfg = os.path.join(get_package_share_directory("hiros_mvn_converter"), "config", "joints_config.yaml")
+    links_cfg = os.path.join(get_package_share_directory("hiros_mvn_converter"), "config", "links_config.yaml")
+
+    return LaunchDescription(
+        [
+            declare_suit_number_arg,
+            declare_skeleton_id_arg,
+            declare_host_ip_arg,
+            Node(
+                package="xsens_mvn_driver",
+                executable="xsens_mvn_driver",
+                name="xsens_mvn_driver",
+                namespace="xsens/mvn",
+                output="screen",
+                emulate_tty=True,
+                parameters=[
+                    {"port": 9763},
+                    {"host_destination": host_ip},
+                    {"frame_id_string": "xsens_world"},
+                    {"publish_angular_segment_kinematics": True},
+                    {"publish_center_of_mass": True},
+                    {"publish_character_metadata": True},
+                    {"publish_joint_angles": True},
+                    {"publish_linear_segment_kinematics": True},
+                    {"publish_tracker_kinematics": True},
+                    {"publish_virtual_marker_set": True},
+                    {"topic_angular_segment_kinematics": "angular_segment_kinematics"},
+                    {"topic_center_of_mass": "center_of_mass"},
+                    {"topic_character_metadata": "character_metadata"},
+                    {"topic_joint_angles": "joint_angles"},
+                    {"topic_linear_segment_kinematics": "linear_segment_kinematics"},
+                    {"topic_tracker_kinematics": "tracker_kinematics"},
+                    {"topic_virtual_marker_set": "virtual_marker_set"},
+                ],
+            ),
+            Node(
+                package="hiros_mvn_converter",
+                executable="hiros_mvn_converter",
+                name="mvn_converter",
+                namespace="pose_estimation",
+                output="screen",
+                parameters=[
+                    {"angular_segment_kinematics_topic": ["/xsens/mvn/suit", suit_number, "/angular_segment_kinematics"]},
+                    {"linear_segment_kinematics_topic": ["/xsens/mvn/suit", suit_number, "/linear_segment_kinematics"]},
+                    {"output_topic": ["xsens/mvn/suit", suit_number, "/skeleton"]},
+                    {"publish_skeleton": True},
+                    {"publish_tfs": True},
+                    {"publish_in_global_reference_frame": False},
+                    {"global_reference_frame": '""'},
+                    {"override_skeleton_frame": False},
+                    {"new_frame": '""'},
+                    {"skeleton_id": skeleton_id},
+                    joints_cfg,
+                    links_cfg,
+                ],
+            ),
+        ]
+    )
