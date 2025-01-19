@@ -2,22 +2,28 @@ import os
 import yaml
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
+from launch.actions import DeclareLaunchArgument
+from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 
 
 def generate_launch_description():
     ld = LaunchDescription()
 
+    declare_world_tag_id_arg = DeclareLaunchArgument("world_tag_id", default_value="0", description="ID of the tag to be used as world reference")
+    ld.add_action(declare_world_tag_id_arg)
+
+    world_tag_id = LaunchConfiguration("world_tag_id")
+    global_reference_frame = "world"
+
+    config_files = ["tags_36h11.yaml"]
+    max_pose_stdev = 0.005
+
     camera_name_config = os.path.join(get_package_share_directory("pose_estimation_launch"), "config", "camera_names.yaml")
     with open(camera_name_config, "r") as file:
         config = yaml.safe_load(file)
         cameras = config["cameras"]
     camera_frames = [f"{camera}_rgb_camera_link" for camera in cameras]
-
-    global_reference_frame = "world"
-    world_tag_id = 0
-
-    config_files = ["tags_36h11.yaml"]
 
     tags = []
     for config in config_files:
@@ -42,10 +48,10 @@ def generate_launch_description():
         package="hiros_apriltag_calibration",
         executable="hiros_apriltag_calibration",
         name="apriltag_calibration",
-        namespace="hiros",
+        namespace="k4a_calibration",
         output="screen",
         parameters=[
-            {"max_pose_stdev": 0.005},
+            {"max_pose_stdev": max_pose_stdev},
             {"global_reference_frame": global_reference_frame},
             {"world_tag_id": world_tag_id},
             {"cameras": cameras},
