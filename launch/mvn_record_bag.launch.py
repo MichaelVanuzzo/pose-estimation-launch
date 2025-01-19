@@ -28,7 +28,7 @@ def generate_launch_description():
                 parameters=[
                     {"port": 9763},
                     {"host_destination": host_ip},
-                    {"frame_id_string": "world"},
+                    {"frame_id_string": "xsens_world"},
                     {"publish_angular_segment_kinematics": True},
                     {"publish_center_of_mass": True},
                     {"publish_character_metadata": True},
