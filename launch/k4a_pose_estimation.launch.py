@@ -110,7 +110,7 @@ def generate_launch_description():
         ]
     )
 
-    # ld.add_action(k4a_launch_with_namespace)
+    ld.add_action(k4a_launch_with_namespace)
     ld.add_action(k4abt_converter)
     ld.add_action(skel_publisher)
 
