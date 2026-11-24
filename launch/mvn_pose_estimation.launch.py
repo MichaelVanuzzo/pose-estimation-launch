@@ -10,7 +10,7 @@ def generate_launch_description():
 
     declare_suit_number_arg = DeclareLaunchArgument("suit_number", default_value="0", description="Suit number for xsens MVN")
     declare_skeleton_id_arg = DeclareLaunchArgument("skeleton_id", default_value="10", description="Skeleton ID for the converter")
-    declare_host_ip_arg = DeclareLaunchArgument("host_ip", description="IP address of this pc, put the same on xsense")
+    declare_host_ip_arg = DeclareLaunchArgument("host_ip", description="IP address of this PC, set the same on Xsens")
 
     suit_number = LaunchConfiguration("suit_number")
     skeleton_id = LaunchConfiguration("skeleton_id")

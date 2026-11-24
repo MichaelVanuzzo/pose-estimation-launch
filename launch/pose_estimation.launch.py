@@ -16,7 +16,7 @@ def generate_launch_description():
 
     weight = 0.98
 
-    declare_host_ip_arg = DeclareLaunchArgument("host_ip", description="IP address of this pc, put the same on xsense")
+    declare_host_ip_arg = DeclareLaunchArgument("host_ip", description="IP address of this PC, set the same on Xsens")
     ld.add_action(declare_host_ip_arg)
     host_ip = LaunchConfiguration("host_ip")
 

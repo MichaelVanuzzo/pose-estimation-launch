@@ -7,7 +7,7 @@ from launch.substitutions import LaunchConfiguration
 def generate_launch_description():
     declare_host_ip_arg = DeclareLaunchArgument(
         "host_ip",
-        description="IP address of this pc, put the same on xsense",
+        description="IP address of this PC, set the same on Xsens",
     )
     host_ip = LaunchConfiguration("host_ip")
 
