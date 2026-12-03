@@ -1,6 +1,6 @@
 # pose_estimation_launch
 
-ROS 2 launch files and configuration for multi-sensor human pose estimation (Xsens MVN and Azure Kinect) and AprilTag camera calibration in the [**RT-HMP**](https://github.com/MichaelVanuzzo/rt-hmp) (Real-Time Human Motion Prediction) framework.
+ROS 2 launch files and configuration for multi-sensor human pose estimation (Xsens MVN and Azure Kinect) and AprilTag detection in the [**RT-HMP**](https://github.com/MichaelVanuzzo/rt-hmp) (Real-Time Human Motion Prediction) framework.
 
 ## Dependencies
 
@@ -13,7 +13,6 @@ ROS 2 launch files and configuration for multi-sensor human pose estimation (Xse
   - `hiros_skeleton_publisher`
   - `hiros_skeleton_visualizer`
   - `skeleton_aligner`
-  - `hiros_apriltag_calibration`
   - `apriltag_ros`
 
 ## Launch Files Overview
@@ -27,23 +26,22 @@ ROS 2 launch files and configuration for multi-sensor human pose estimation (Xse
 | `mvn_play_bag.launch.py` | Replay a recorded Xsens MVN bag in a loop and run `hiros_mvn_converter`. |
 | `slave_k4a_calibration.launch.py` | Camera calibration detector node (run on each PC connected to an Azure Kinect; uses `tags_36h11.yaml`). |
 | `slave_panda_calibration.launch.py` | AprilTag detector for Franka Emika Panda calibration (run on the camera PC; uses `tags_41h12_panda.yaml`). |
-| `master_k4a_calibration.launch.py` | Multi-camera AprilTag calibration master node (run on the main PC; exposes acquisition start/stop services). |
 
 ---
 
 ## Workflows & Usage
 
-### 1. Multi-Camera / Robot Calibration (AprilTag Master-Slave)
+### 1. Camera / Robot Extrinsic Calibration (AprilTag Detection)
 
-Use this workflow when calibrating one or more Azure Kinect cameras relative to a global `world` frame (defined by a reference AprilTag) or a Franka Emika Panda robot.
+Use these detector launch files when running an external AprilTag-based multi-camera or hand-eye calibration routine to estimate camera poses relative to a global `world` frame.
 
 #### Step 1: Configure camera names and tags
 1. Edit `config/camera_names.yaml` on each PC:
    - `camera_name`: name of the Azure Kinect attached to that PC (e.g., `"k4a01"`).
-   - `cameras`: list of all Azure Kinect cameras participating in calibration (e.g., `["k4a01", "k4a02"]`), used by the master node.
+   - `cameras`: list of all Azure Kinect cameras participating in calibration (e.g., `["k4a01", "k4a02"]`).
 2. Check tag sizes and IDs in `config/tags/tags_36h11.yaml` (multi-camera calibration) or `config/tags/tags_41h12_panda.yaml` (Panda robot tags).
 
-#### Step 2: Launch the Slave detector on each camera PC
+#### Step 2: Launch the AprilTag detector on each camera PC
 On each PC connected to an Azure Kinect camera, launch the detector node (starts `azure_kinect_ros_driver` with body tracking disabled and `apriltag_ros` under namespace `/<camera_name>`):
 
 ```bash
@@ -54,38 +52,8 @@ ros2 launch pose_estimation_launch slave_k4a_calibration.launch.py
 ros2 launch pose_estimation_launch slave_panda_calibration.launch.py
 ```
 
-#### Step 3: Launch the Master calibration node on the main PC
-Launch `hiros_apriltag_calibration` under namespace `/k4a_calibration`, specifying the AprilTag ID that defines the `world` reference frame:
-
-```bash
-ros2 launch pose_estimation_launch master_k4a_calibration.launch.py world_tag_id:=0
-```
-
-Wait until the master node prints `Found all root frames` (confirming it sees the TF trees of all cameras listed in `config/camera_names.yaml`).
-
-#### Step 4: Start and stop calibration acquisition via ROS 2 services
-Keep the AprilTags stationary and clearly visible to the cameras (including the reference `world_tag_id` and shared tags visible across camera pairs), then start acquisition, wait a few seconds to collect stable detections, and stop acquisition to optimize and save the camera transforms:
-
-```bash
-# Start collecting AprilTag transforms:
-ros2 service call /k4a_calibration/start_acquisition std_srvs/srv/Trigger "{}"
-
-# Stop acquisition, optimize camera poses, broadcast static TFs, and save YAML:
-ros2 service call /k4a_calibration/stop_acquisition std_srvs/srv/Trigger "{}"
-```
-
-#### Step 5: Reuse the saved calibration
-When `stop_acquisition` completes, `hiros_apriltag_calibration` saves the estimated camera poses to:
-
-```text
-<install_prefix>/share/hiros_apriltag_calibration/config/camera_poses_<timestamp>.yaml
-```
-
-To broadcast those static camera TFs in future sessions without recalibrating, copy or rename the generated file to `camera_poses.yaml` in the same `config/` folder and run:
-
-```bash
-ros2 launch hiros_apriltag_calibration tf_publisher.launch.py
-```
+#### Step 3: Publish camera extrinsics to `/tf_static`
+Once camera extrinsics have been estimated with your preferred calibration tool, publish the static `world -> <camera_name>_rgb_camera_link` (or `camera_base`) transform via `tf2_ros static_transform_publisher` before running live multi-sensor pose estimation.
 
 ---
 
